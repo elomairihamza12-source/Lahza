@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لحظة — Lahza</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%234f46e5'/%3E%3Cstop offset='55%25' stop-color='%23db2777'/%3E%3Cstop offset='100%25' stop-color='%23f97316'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M16 16v30h22M24 19h24L25 45h23' fill='none' stroke='%23fff' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --accent: #db2777;
+    }
+    body.dark {
+      --bg: #0b0d12;
+      --surface: #141822;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --border: #252b3b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .app {
+      max-width: 960px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      gap: 24px;
+      padding: 20px;
+    }
+    aside {
+      position: sticky;
+      top: 20px;
+      height: fit-content;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.2rem;
+      margin-bottom: 8px;
+    }
+    .logo-lz { width: 38px; height: 38px; flex-shrink: 0; }
+    button {
+      font: inherit;
+      cursor: pointer;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 9px 12px;
+    }
+    .nav-btn { text-align: right; border: none; background: transparent; }
+    .nav-btn.active, .nav-btn:hover { background: var(--bg); font-weight: 700; }
+    .primary { background: var(--accent); color: #fff; border: none; font-weight: 700; }
+    .stories {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 18px;
+    }
+    .story {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      min-width: 68px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .ring {
+      width: 58px; height: 58px; border-radius: 50%; padding: 2.5px;
+      background: linear-gradient(135deg, #4f46e5, #db2777, #f97316);
+    }
+    .ring img {
+      width: 100%; height: 100%; object-fit: cover; border-radius: 50%;
+      border: 2px solid var(--surface);
+    }
+    .post {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+    .post-head, .post-body { padding: 12px 14px; }
+    .post-head { display: flex; align-items: center; justify-content: space-between; font-weight: 700; }
+    .post img { width: 100%; max-height: 460px; object-fit: cover; display: block; }
+    .actions { display: flex; gap: 8px; margin-bottom: 8px; }
+    .comments { font-size: 0.9rem; color: var(--muted); display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+    .comment-form { display: flex; gap: 8px; margin-top: 10px; }
+    input, textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font: inherit;
+    }
+    .grid-explore { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .grid-explore img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; }
+    dialog {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--surface);
+      color: var(--text);
+      width: min(460px, 92vw);
+      padding: 18px;
+    }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.6); }
+    .viewer-bar { height: 4px; background: rgba(255,255,255,0.3); border-radius: 999px; overflow: hidden; margin-bottom: 12px; }
+    .viewer-fill { height: 100%; width: 0; background: #fff; transition: width 4s linear; }
+    @media (max-width: 760px) {
+      .app { grid-template-columns: 1fr; padding: 12px; }
+      aside { position: static; flex-direction: row; flex-wrap: wrap; align-items: center; }
+      .brand { margin: 0 auto 0 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside>
+      <div class="brand">
+        <svg class="logo-lz" viewBox="0 0 64 64" aria-hidden="true">
+          <defs>
+            <linearGradient id="lzGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#4f46e5" />
+              <stop offset="55%" stop-color="#db2777" />
+              <stop offset="100%" stop-color="#f97316" />
+            </linearGradient>
+          </defs>
+          <rect width="64" height="64" rx="16" fill="url(#lzGrad)" />
+          <path d="M16 16v30h22M24 19h24L25 45h23" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span>لحظة</span>
+      </div>
+      <button class="nav-btn active" data-tab="feed">الرئيسية</button>
+      <button class="nav-btn" data-tab="explore">استكشاف</button>
+      <button class="nav-btn" data-tab="profile">الملف الشخصي</button>
+      <button class="primary" id="openCreate">+ منشور جديد</button>
+      <button id="toggleTheme">الوضع الداكن</button>
+    </aside>
+
+    <main id="view"></main>
+  </div>
+
+  <dialog id="createDialog">
+    <form id="createForm" style="display:flex;flex-direction:column;gap:12px;">
+      <h3 style="margin:0;">إضافة منشور جديد</h3>
+      <input type="file" id="photoFile" accept="image/*" />
+      <input type="url" id="photoUrl" placeholder="أو الصق رابط صورة (اختياري)" />
+      <textarea id="captionInput" rows="3" placeholder="اكتب وصفاً للحظة..." required></textarea>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button type="button" id="closeCreate">إلغاء</button>
+        <button class="primary" type="submit">نشر</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="storyDialog">
+    <div class="viewer-bar"><div class="viewer-fill" id="storyFill"></div></div>
+    <div id="storyContent" style="text-align:center;"></div>
+    <div style="margin-top:12px;text-align:left;"><button id="closeStory">إغلاق</button></div>
+  </dialog>
+
+  <script>
+    const STORAGE_KEY = "lahza_state_v1";
+    const fallbackImg = (label) =>
+      "data:image/svg+xml;utf8," + encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500"><defs><linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#4f46e5"/><stop offset="100%" stop-color="#db2777"/></linearGradient></defs><rect width="800" height="500" fill="url(#b)"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#fff" font-size="36" font-family="sans-serif">${label}</text></svg>`
+      );
+
+    const defaultState = {
+      dark: false,
+      stories: [
+        { user: "سلمى", img: fallbackImg("قصة سلمى") },
+        { user: "طارق", img: fallbackImg("قصة طارق") },
+        { user: "نور", img: fallbackImg("قصة نور") }
+      ],
+      posts: [
+        {
+          id: 1,
+          user: "سلمى",
+          img: fallbackImg("صباح التصميم"),
+          caption: "بداية تجربة واجهة لحظة بشعار L+Z الجديد.",
+          likes: 14,
+          liked: false,
+          saved: false,
+          comments: ["الشعار طالع أنيق جداً!"]
+        }
+      ]
+    };
+
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || defaultState;
+    let activeTab = "feed";
+    let storyTimer = null;
+
+    const saveState = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+
+    function applyTheme() {
+      document.body.classList.toggle("dark", state.dark);
+      document.getElementById("toggleTheme").textContent = state.dark ? "الوضع الفاتح" : "الوضع الداكن";
+    }
+
+    function render() {
+      applyTheme();
+      const view = document.getElementById("view");
+      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === activeTab));
+
+      if (activeTab === "feed") {
+        const storiesHtml = `<div class="stories">${state.stories.map((s, i) => `
+          <div class="story" data-story="${i}">
+            <div class="ring"><img src="${s.img}" alt="${s.user}" /></div>
+            <span>${s.user}</span>
+          </div>`).join("")}</div>`;
+
+        const postsHtml = state.posts.map((p) => `
+          <article class="post" data-id="${p.id}">
+            <div class="post-head"><span>${p.user}</span><span>${p.likes} إعجاب</span></div>
+            <img src="${p.img}" alt="${p.caption}" />
+            <div class="post-body">
+              <div class="actions">
+                <button class="like-btn">${p.liked ? "إلغاء الإعجاب" : "إعجاب"}</button>
+                <button class="save-btn">${p.saved ? "محفوظ" : "حفظ"}</button>
+              </div>
+              <div><strong>${p.user}:</strong> ${p.caption}</div>
+              <div class="comments">${p.comments.map((c) => `<div>• ${c}</div>`).join("")}</div>
+              <form class="comment-form">
+                <input placeholder="أضف تعليقاً..." required />
+                <button type="submit">إرسال</button>
+              </form>
+            </div>
+          </article>`).join("");
+
+        view.innerHTML = storiesHtml + (postsHtml || "<p>لا توجد منشورات بعد.</p>");
+      } else if (activeTab === "explore") {
+        view.innerHTML = `<div class="grid-explore">${state.posts.map((p) => `<img src="${p.img}" alt="${p.caption}" />`).join("")}</div>`;
+      } else {
+        const savedCount = state.posts.filter((p) => p.saved).length;
+        view.innerHTML = `
+          <div class="post" style="padding:20px;">
+            <h2 style="margin-top:0;">حسابي في لحظة</h2>
+            <p style="color:var(--muted);">عدد المنشورات: ${state.posts.length} | المحفوظات: ${savedCount}</p>
+            <div class="grid-explore">${state.posts.filter((p) => p.saved).map((p) => `<img src="${p.img}" alt="${p.caption}" />`).join("")}</div>
+          </div>`;
+      }
+    }
+
+    document.querySelectorAll(".nav-btn").forEach((btn) =>
+      btn.addEventListener("click", () => { activeTab = btn.dataset.tab; render(); })
+    );
+
+    document.getElementById("toggleTheme").addEventListener("click", () => {
+      state.dark = !state.dark; saveState(); applyTheme();
+    });
+
+    const createDialog = document.getElementById("createDialog");
+    document.getElementById("openCreate").addEventListener("click", () => createDialog.showModal());
+    document.getElementById("closeCreate").addEventListener("click", () => createDialog.close());
+
+    function addPost(imgSrc, caption) {
+      state.posts.unshift({
+        id: Date.now(),
+        user: "أنت",
+        img: imgSrc || fallbackImg("منشور جديد"),
+        caption,
+        likes: 0,
+        liked: false,
+        saved: false,
+        comments: []
+      });
+      saveState();
+      createDialog.close();
+      document.getElementById("createForm").reset();
+      activeTab = "feed";
+      render();
+    }
+
+    document.getElementById("createForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const file = document.getElementById("photoFile").files[0];
+      const url = document.getElementById("photoUrl").value.trim();
+      const caption = document.getElementById("captionInput").value.trim();
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = () => addPost(reader.result, caption);
+        reader.readAsDataURL(file);
+      } else {
+        addPost(url, caption);
+      }
+    });
+
+    const storyDialog = document.getElementById("storyDialog");
+    const storyFill = document.getElementById("storyFill");
+    function closeStoryViewer() { clearTimeout(storyTimer); storyDialog.close(); }
+    document.getElementById("closeStory").addEventListener("click", closeStoryViewer);
+
+    document.getElementById("view").addEventListener("click", (e) => {
+      const storyEl = e.target.closest("[data-story]");
+      if (storyEl) {
+        const s = state.stories[Number(storyEl.dataset.story)];
+        document.getElementById("storyContent").innerHTML = `<p><strong>${s.user}</strong></p><img src="${s.img}" style="width:100%;border-radius:12px;" />`;
+        storyFill.style.transition = "none"; storyFill.style.width = "0%";
+        storyDialog.showModal();
+        requestAnimationFrame(() => { storyFill.style.transition = "width 4s linear"; storyFill.style.width = "100%"; });
+        clearTimeout(storyTimer);
+        storyTimer = setTimeout(closeStoryViewer, 4000);
+        return;
+      }
+
+      const postEl = e.target.closest(".post");
+      if (!postEl) return;
+      const post = state.posts.find((p) => p.id === Number(postEl.dataset.id));
+      if (!post) return;
+      if (e.target.classList.contains("like-btn")) {
+        post.liked = !post.liked;
+        post.likes += post.liked ? 1 : -1;
+        saveState(); render();
+      } else if (e.target.classList.contains("save-btn")) {
+        post.saved = !post.saved;
+        saveState(); render();
+      }
+    });
+
+    document.getElementById("view").addEventListener("submit", (e) => {
+      if (!e.target.classList.contains("comment-form")) return;
+      e.preventDefault();
+      const postEl = e.target.closest(".post");
+      const post = state.posts.find((p) => p.id === Number(postEl.dataset.id));
+      const input = e.target.querySelector("input");
+      if (post && input.value.trim()) {
+        post.comments.push(input.value.trim());
+        saveState(); render();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
